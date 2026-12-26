@@ -71,3 +71,11 @@ node ./webapp-kit/tools/stability-smoke.mjs ca-ccb-check
 
 - **已知限制**：僅含聯邦 CRA CCB 計算，不含省級兒童補助（如 OCB/BC Family Benefit）或 Child Disability Benefit (CDB)；Beta 期 UI 僅支援 `en` / `fr`。
 - **下一步**：交由 **GH 發布員** 依 `peterkuo/ca-ccb-check` 建倉、推送 `main`、啟用 Pages、驗收正式站並投遞 `webApps`（含 `data-region="CA"` 與 `Beta` 標記）。未來轉正前須補齊 18 語系 UI 並通過 `PERSONA-QA.md`。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T11:02:01.062Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/ca-ccb-check（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/ca-ccb-check/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs ca-ccb-check --sync --queue` 投遞至 `webApps` 待合批收錄。
