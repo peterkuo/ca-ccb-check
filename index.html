@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Estimate monthly tax-free Canada Child Benefit (CCB) by AFNI and children's ages, and see how much extra CCB an RRSP contribution unlocks.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="Canada CCB &amp; RRSP Boost Estimator">
+  <meta property="og:description" content="Estimate monthly tax-free Canada Child Benefit (CCB) by AFNI and children's ages, and see how much extra CCB an RRSP contribution unlocks. 100% offline &amp; private.">
+  <title>Canada CCB &amp; RRSP Boost Estimator</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./ccb.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <p data-text="errorFallback">Something went wrong displaying the estimator.</p>
+    <button id="errorRecoverBtn" type="button" data-text="errorRecover">Reset saved inputs</button>
+  </div>
+
+  <main>
+    <header>
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">Canada CCB</strong>
+          <span class="ver-meta" dir="ltr"><small id="version"></small><small class="beta-tag"> · Beta</small> <small class="credit">by TaiOne</small></span>
+        </div>
+        <span class="subtitle" data-text="appSubtitle">Tax-free monthly benefit &amp; RRSP boost</span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; settings" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="workspace">
+      <section id="resultCard" class="card result-card" aria-live="polite">
+        <div class="result-top">
+          <span class="eyebrow" data-text="resultHeading">Estimated Monthly CCB</span>
+          <div class="badges">
+            <span class="badge" data-text="taxFreeBadge">Tax-free</span>
+            <span id="yearBadge" class="badge badge-soft" dir="ltr">2026–27</span>
+            <span id="sharedBadge" class="badge badge-accent" data-text="sharedBadge" hidden>50% shared custody</span>
+          </div>
+        </div>
+
+        <div class="hero-row" dir="ltr">
+          <output id="monthlyValue">$0.00</output>
+          <span class="per-mo" data-text="perMonth">/ mo</span>
+        </div>
+
+        <div class="annual-row">
+          <span data-text="annualLabel">Annual tax-free</span>
+          <strong id="annualValue" dir="ltr">$0.00</strong>
+        </div>
+
+        <p id="noChildrenHint" class="hint-msg" data-text="noChildrenHint" hidden>Add at least one eligible child (under 6 or age 6–17) to estimate your CCB.</p>
+
+        <div id="boostBox" class="boost-box">
+          <div class="boost-head">
+            <span class="eyebrow" data-text="boostHeading">With RRSP Contribution</span>
+            <strong id="extraMonthly" class="boost-delta" dir="ltr">+$0.00 / mo</strong>
+          </div>
+          <div id="boostStats" class="boost-stats">
+            <div>
+              <span data-text="boostUnlocked">Extra tax-free CCB unlocked</span>
+              <strong id="extraAnnual" dir="ltr">+$0.00/yr</strong>
+            </div>
+            <div>
+              <span data-text="boostNewMonthly">New monthly CCB</span>
+              <strong id="boostedMonthly" dir="ltr">$0.00</strong>
+            </div>
+            <div>
+              <span data-text="boostReturn">CCB return on RRSP</span>
+              <strong id="boostReturn" dir="ltr">0.0%</strong>
+            </div>
+          </div>
+          <p id="boostNote" class="boost-note"></p>
+        </div>
+
+        <div class="actions">
+          <button id="shareBtn" type="button" class="primary-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" y1="2" x2="12" y2="15"></line>
+            </svg>
+            <span data-text="shareBtn">Share estimate</span>
+          </button>
+          <button id="resetBtn" type="button" class="secondary-btn" data-text="resetBtn">Reset</button>
+        </div>
+
+        <p id="disclaimerLine" class="disclaimer"></p>
+      </section>
+
+      <section class="card inputs-card">
+        <div class="field-group">
+          <div class="field-head">
+            <label for="afniInput" data-text="afniLabel">Adjusted Family Net Income (AFNI)</label>
+            <span class="field-hint" data-text="afniHelp">Line 23600 (combined net income)</span>
+          </div>
+          <div class="money-row">
+            <span class="currency" aria-hidden="true">$</span>
+            <input id="afniInput" type="text" inputmode="numeric" autocomplete="off" value="75,000" aria-describedby="afniPresetRow">
+          </div>
+          <input id="afniSlider" type="range" min="0" max="200000" step="1000" value="75000" aria-label="Adjusted Family Net Income slider">
+          <div id="afniPresetRow" class="chip-row" dir="ltr">
+            <button type="button" class="chip" data-afni="40000">$40,000</button>
+            <button type="button" class="chip" data-afni="75000">$75,000</button>
+            <button type="button" class="chip" data-afni="110000">$110,000</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="group-label" data-text="childrenHeading">Eligible Children</span>
+          <div class="steppers-grid">
+            <div class="stepper-card">
+              <div class="stepper-meta">
+                <span class="stepper-title" data-text="under6Label">Under age 6</span>
+                <span id="u6Max" class="stepper-sub" dir="ltr">Up to $8,157/yr</span>
+              </div>
+              <div class="stepper-controls" dir="ltr">
+                <button id="u6Dec" type="button" class="step-btn" aria-label="Decrease children under 6">−</button>
+                <output id="u6Count" class="step-val">1</output>
+                <button id="u6Inc" type="button" class="step-btn" aria-label="Increase children under 6">+</button>
+              </div>
+            </div>
+            <div class="stepper-card">
+              <div class="stepper-meta">
+                <span class="stepper-title" data-text="age6to17Label">Age 6–17</span>
+                <span id="o6Max" class="stepper-sub" dir="ltr">Up to $6,883/yr</span>
+              </div>
+              <div class="stepper-controls" dir="ltr">
+                <button id="o6Dec" type="button" class="step-btn" aria-label="Decrease children age 6 to 17">−</button>
+                <output id="o6Count" class="step-val">0</output>
+                <button id="o6Inc" type="button" class="step-btn" aria-label="Increase children age 6 to 17">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-head">
+            <label for="rrspInput" data-text="rrspLabel">RRSP Contribution</label>
+            <span class="field-hint" data-text="rrspHelp">Line 20800 deduction lowers AFNI</span>
+          </div>
+          <div class="money-row">
+            <span class="currency" aria-hidden="true">$</span>
+            <input id="rrspInput" type="text" inputmode="numeric" autocomplete="off" value="5,000" aria-describedby="rrspPresetRow">
+          </div>
+          <input id="rrspSlider" type="range" min="0" max="35000" step="500" value="5000" aria-label="RRSP Contribution slider">
+          <div id="rrspPresetRow" class="chip-row" dir="ltr">
+            <button type="button" class="chip" data-rrsp="0">$0</button>
+            <button type="button" class="chip" data-rrsp="5000">$5,000</button>
+            <button type="button" class="chip" data-rrsp="10000">$10,000</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; settings</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-section prefs-box">
+      <div class="pref-row">
+        <label for="language" data-text="language">Language</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
+      <div class="pref-row">
+        <label for="custodySelect" data-text="custodyLabel">Custody arrangement</label>
+        <select id="custodySelect">
+          <option value="full" data-text="custodyFull">Full custody (100%)</option>
+          <option value="shared" data-text="custodyShared">Shared custody (50%)</option>
+        </select>
+      </div>
+      <div class="pref-row">
+        <label for="yearSelect" data-text="benefitYearLabel">CRA benefit year</label>
+        <select id="yearSelect">
+          <option value="2026-2027">Jul 2026 – Jun 2027 (2025 AFNI)</option>
+          <option value="2025-2026">Jul 2025 – Jun 2026 (2024 AFNI)</option>
+        </select>
+      </div>
+      <button id="copyLinkBtn" type="button" class="secondary-btn full-btn" data-text="copyLinkBtn">Copy shareable link</button>
+    </div>
+
+    <div class="dialog-section">
+      <h3 data-text="guideHeading">How CRA calculates CCB &amp; RRSP boost</h3>
+      <p id="guideP1"></p>
+      <p id="guideP2"></p>
+      <p id="guideP3"></p>
+      <p id="guideDisclaimer" class="disclaimer-box"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="ca-ccb-check.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ca-ccb-check&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" data-text="undoBtn" hidden>Undo</button>
+  </div>
+</body>
+</html>
