@@ -1,0 +1,798 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "ca-ccb-check",
+  "cases": [
+    {
+      "id": "CA-CCB-LS-01-UNDER6-FULL",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1",
+        "LAW-SPEC Case 1"
+      ],
+      "input": {
+        "afniCad": "30000",
+        "childrenUnder6": "1",
+        "children6To17": "0",
+        "rrspCad": "0",
+        "sharedCustody": false
+      },
+      "expected": {
+        "maxAnnualCcbCad": "815700",
+        "reduction": "0",
+        "annualCcbCad": "815700",
+        "monthlyCcbCad": "67975",
+        "bracket": "full",
+        "marginalRateBps": "0"
+      },
+      "derivation": [
+        "AFNI 30,000 <= 38,237 (2026-27 T1) -> zero phase-out reduction.",
+        "1 child under 6 -> max annual = 8,157.00 CAD (815700 cents).",
+        "Monthly = round_half_up(815700 / 12) = 67975 cents (C$679.75)."
+      ]
+    },
+    {
+      "id": "CA-CCB-LS-02-AGE6TO17-FULL",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1",
+        "LAW-SPEC Case 2"
+      ],
+      "input": {
+        "afniCad": "30000",
+        "childrenUnder6": "0",
+        "children6To17": "1",
+        "rrspCad": "0",
+        "sharedCustody": false
+      },
+      "expected": {
+        "maxAnnualCcbCad": "688300",
+        "reduction": "0",
+        "annualCcbCad": "688300",
+        "monthlyCcbCad": "57358",
+        "bracket": "full",
+        "marginalRateBps": "0"
+      },
+      "derivation": [
+        "AFNI 30,000 <= 38,237 -> zero reduction.",
+        "1 child aged 6-17 -> max annual = 6,883.00 CAD (688300 cents).",
+        "Monthly = round_half_up(688300 / 12) = round_half_up(57358.333...) = 57358 cents (C$573.58)."
+      ]
+    },
+    {
+      "id": "CA-CCB-LS-03-TIER1-20K-OVER",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1",
+        "LAW-SPEC Case 3"
+      ],
+      "input": {
+        "afniCad": "58237",
+        "childrenUnder6": "1",
+        "children6To17": "0",
+        "rrspCad": "0",
+        "sharedCustody": false
+      },
+      "expected": {
+        "reduction": "140000",
+        "annualCcbCad": "675700",
+        "monthlyCcbCad": "56308",
+        "bracket": "tier1",
+        "marginalRateBps": "700",
+        "roomToFloorCad": "20000"
+      },
+      "derivation": [
+        "Excess over 38,237 = 20,000 CAD.",
+        "1 child Tier 1 clawback rate = 7.0% -> reduction = 20,000 * 0.07 = 1,400.00 CAD (140000 cents).",
+        "Annual = 8,157.00 - 1,400.00 = 6,757.00 CAD (675700 cents).",
+        "Monthly = round_half_up(675700 / 12) = round_half_up(56308.333...) = 56308 cents."
+      ]
+    },
+    {
+      "id": "CA-CCB-LS-04-TIER2-20K-OVER",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1",
+        "LAW-SPEC Case 4"
+      ],
+      "input": {
+        "afniCad": "102847",
+        "childrenUnder6": "1",
+        "children6To17": "0",
+        "rrspCad": "0",
+        "sharedCustody": false
+      },
+      "expected": {
+        "reduction": "376300",
+        "annualCcbCad": "439400",
+        "monthlyCcbCad": "36617",
+        "bracket": "tier2",
+        "marginalRateBps": "320",
+        "roomToFloorCad": "64610"
+      },
+      "derivation": [
+        "Excess over 82,847 = 20,000 CAD.",
+        "1 child Tier 2 reduction = 3,123 + 20,000 * 0.032 = 3,123 + 640 = 3,763.00 CAD (376300 cents).",
+        "Annual = 8,157.00 - 3,763.00 = 4,394.00 CAD (439400 cents).",
+        "Monthly = round_half_up(439400 / 12) = round_half_up(36616.666...) = 36617 cents."
+      ]
+    },
+    {
+      "id": "CA-CCB-LS-05-EXACT-T1-TWO-KIDS",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S2",
+        "LAW-SPEC Case 5"
+      ],
+      "input": {
+        "afniCad": "38237",
+        "childrenUnder6": "1",
+        "children6To17": "1",
+        "rrspCad": "5000",
+        "sharedCustody": false
+      },
+      "expected": {
+        "maxAnnualCcbCad": "1504000",
+        "reduction": "0",
+        "annualCcbCad": "1504000",
+        "monthlyCcbCad": "125333",
+        "extraAnnualCcbCad": "0",
+        "extraMonthlyCcbCad": "0",
+        "effectiveBoostTenthsPct": "0",
+        "bracket": "full"
+      },
+      "derivation": [
+        "AFNI exactly equals T1 (38,237) -> reduction = 0.",
+        "1 under 6 (8,157) + 1 aged 6-17 (6,883) = 15,040.00 CAD (1504000 cents).",
+        "Monthly = round_half_up(1504000 / 12) = round_half_up(125333.333...) = 125333 cents.",
+        "Already at maximum benefit -> RRSP unlocks 0 extra CCB."
+      ]
+    },
+    {
+      "id": "CA-CCB-ZERO-CHILDREN",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1"
+      ],
+      "input": {
+        "afniCad": "50000",
+        "childrenUnder6": "0",
+        "children6To17": "0",
+        "rrspCad": "5000",
+        "sharedCustody": false
+      },
+      "expected": {
+        "totalChildren": "0",
+        "annualCcbCad": "0",
+        "monthlyCcbCad": "0",
+        "extraAnnualCcbCad": "0",
+        "extraMonthlyCcbCad": "0",
+        "bracket": "none",
+        "marginalRateBps": "0"
+      },
+      "derivation": [
+        "Zero eligible children -> entitlement is strictly 0 regardless of AFNI or RRSP."
+      ]
+    },
+    {
+      "id": "CA-CCB-T1-PLUS-ONE-2026",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "afniCad": "38238",
+        "childrenUnder6": "1",
+        "children6To17": "0",
+        "rrspCad": "0",
+        "sharedCustody": false
+      },
+      "expected": {
+        "reduction": "7",
+        "annualCcbCad": "815693",
+        "monthlyCcbCad": "67974",
+        "bracket": "tier1",
+        "marginalRateBps": "700"
+      },
+      "derivation": [
+        "Excess = 38,238 - 38,237 = 1 CAD; reduction = 1 * 0.07 = 0.07 CAD (7 cents).",
+        "Annual = 8,157.00 - 0.07 = 8,156.93 CAD (815693 cents).",
+        "Monthly = round_half_up(815693 / 12) = round_half_up(67974.416...) = 67974 cents."
+      ]
+    },
+    {
+      "id": "CA-CCB-EXACT-T2-2026",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "afniCad": "82847",
+        "childrenUnder6": "1",
+        "children6To17": "0",
+        "rrspCad": "0",
+        "sharedCustody": false
+      },
+      "expected": {
+        "reduction": "312270",
+        "annualCcbCad": "503430",
+        "monthlyCcbCad": "41953",
+        "bracket": "tier1",
+        "marginalRateBps": "700"
+      },
+      "derivation": [
+        "AFNI == T2 (82,847) remains in Tier 1.",
+        "Excess = 82,847 - 38,237 = 44,610 CAD; reduction = 44,610 * 0.07 = 3,122.70 CAD.",
+        "Annual = 8,157.00 - 3,122.70 = 5,034.30 CAD (503430 cents).",
+        "Monthly = round_half_up(503430 / 12) = round_half_up(41952.5) = 41953 cents."
+      ]
+    },
+    {
+      "id": "CA-CCB-T2-PLUS-ONE-2026",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "afniCad": "82848",
+        "childrenUnder6": "1",
+        "children6To17": "0",
+        "rrspCad": "0",
+        "sharedCustody": false
+      },
+      "expected": {
+        "reduction": "312303",
+        "annualCcbCad": "503397",
+        "monthlyCcbCad": "41950",
+        "bracket": "tier2",
+        "marginalRateBps": "320"
+      },
+      "derivation": [
+        "AFNI 82,848 > 82,847 enters Tier 2.",
+        "Exact reduction = 3,123 + 1 * 0.032 = 3,123.032 CAD -> round_half_up = 3,123.03 CAD (312303 cents).",
+        "Exact annual = 8,157 - 3,123.032 = 5,033.968 CAD -> round_half_up = 5,033.97 CAD (503397 cents).",
+        "Monthly = round_half_up(503397 / 12) = round_half_up(41949.75) = 41950 cents."
+      ]
+    },
+    {
+      "id": "CA-CCB-FLOAT-FIX-75K-2KIDS",
+      "kind": "historical-regression",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1",
+        "ca-ccb-check/tools/verify.mjs"
+      ],
+      "input": {
+        "afniCad": "75000",
+        "childrenUnder6": "1",
+        "children6To17": "1",
+        "rrspCad": "5000",
+        "sharedCustody": false
+      },
+      "expected": {
+        "maxAnnualCcbCad": "1504000",
+        "annualCcbCad": "1007700",
+        "monthlyCcbCad": "83975",
+        "boostedAnnualCcbCad": "1075200",
+        "boostedMonthlyCcbCad": "89600",
+        "extraAnnualCcbCad": "67500",
+        "extraMonthlyCcbCad": "5625",
+        "effectiveBoostTenthsPct": "135"
+      },
+      "derivation": [
+        "2 kids Tier 1 rate = 13.5%, max annual = 8,157 + 6,883 = 15,040 CAD.",
+        "Base excess = 75,000 - 38,237 = 36,763 -> exact reduction = 36,763 * 0.135 = 4,963.005 CAD.",
+        "Exact annual = 15,040 - 4,963.005 = 10,076.995 CAD -> HALF_UP = 10,077.00 CAD (fixes IEEE-754 float 10076.994999999999 -> $10,076.99!).",
+        "Base monthly = 1007700 / 12 = 83975 cents exact.",
+        "Boosted AFNI = 70,000 -> excess = 31,763 -> reduction = 4,288.005 -> exact annual = 10,751.995 -> HALF_UP = 10,752.00 CAD -> monthly = 89600 cents exact.",
+        "Extra annual = 1075200 - 1007700 = 67500 cents (C$675.00); extra monthly = 5625 cents; return = 675 / 5000 = 13.5% (135 tenths)."
+      ]
+    },
+    {
+      "id": "CA-CCB-3KIDS-TIER2-BASE-8476",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "afniCad": "92847",
+        "childrenUnder6": "2",
+        "children6To17": "1",
+        "rrspCad": "0",
+        "sharedCustody": false
+      },
+      "expected": {
+        "maxAnnualCcbCad": "2319700",
+        "reduction": "927600",
+        "annualCcbCad": "1392100",
+        "monthlyCcbCad": "116008",
+        "bracket": "tier2",
+        "marginalRateBps": "800"
+      },
+      "derivation": [
+        "3 kids max = 2 * 8,157 + 6,883 = 23,197 CAD.",
+        "Tier 2 base for 3 kids = round_half_up((82,847 - 38,237) * 0.19) = round_half_up(8,475.90) = 8,476 CAD.",
+        "Excess = 92,847 - 82,847 = 10,000 -> reduction = 8,476 + 10,000 * 0.08 = 9,276.00 CAD.",
+        "Annual = 23,197 - 9,276 = 13,921.00 CAD; monthly = round_half_up(1392100 / 12) = 116008 cents."
+      ]
+    },
+    {
+      "id": "CA-CCB-4KIDS-TIER2-2026",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "afniCad": "92847",
+        "childrenUnder6": "2",
+        "children6To17": "2",
+        "rrspCad": "0",
+        "sharedCustody": false
+      },
+      "expected": {
+        "maxAnnualCcbCad": "3008000",
+        "reduction": "1121000",
+        "annualCcbCad": "1887000",
+        "monthlyCcbCad": "157250",
+        "bracket": "tier2",
+        "marginalRateBps": "950"
+      },
+      "derivation": [
+        "4 kids max = 2 * 8,157 + 2 * 6,883 = 30,080 CAD.",
+        "Tier 2 reduction = 10,260 + 10,000 * 0.095 = 11,210.00 CAD.",
+        "Annual = 30,080 - 11,210 = 18,870.00 CAD; monthly = 1887000 / 12 = 157250 cents exact."
+      ]
+    },
+    {
+      "id": "CA-CCB-SHARED-ODD-CENT-ROUND2",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1"
+      ],
+      "input": {
+        "afniCad": "38238",
+        "childrenUnder6": "1",
+        "children6To17": "0",
+        "rrspCad": "0",
+        "sharedCustody": true
+      },
+      "expected": {
+        "annualCcbCad": "407847",
+        "monthlyCcbCad": "33987",
+        "bracket": "tier1",
+        "marginalRateBps": "350"
+      },
+      "derivation": [
+        "Full annual = 8,157 - 0.07 = 8,156.93 CAD.",
+        "Shared custody (50%) exact = 4,078.465 CAD -> HALF_UP = 4,078.47 CAD (407847 cents).",
+        "Monthly = round_half_up(407847 / 12) = round_half_up(33987.25) = 33987 cents.",
+        "Effective marginal clawback rate = 7.0% * 50% = 3.5% (350 bps)."
+      ]
+    },
+    {
+      "id": "CA-CCB-PHASED-OUT-250K",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1"
+      ],
+      "input": {
+        "afniCad": "250000",
+        "childrenUnder6": "1",
+        "children6To17": "0",
+        "rrspCad": "0",
+        "sharedCustody": false
+      },
+      "expected": {
+        "reduction": "815700",
+        "annualCcbCad": "0",
+        "monthlyCcbCad": "0",
+        "bracket": "phasedOut",
+        "marginalRateBps": "0"
+      },
+      "derivation": [
+        "Excess over 82,847 = 167,153 -> raw reduction = 3,123 + 167,153 * 0.032 = 8,471.896 > 8,157 max.",
+        "Clamped reduction = 8,157.00 CAD; annual = 0; monthly = 0; bracket = phasedOut; marginalRate = 0."
+      ]
+    },
+    {
+      "id": "CA-CCB-RRSP-CROSS-TIER2-TO-TIER1",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "afniCad": "87847",
+        "childrenUnder6": "1",
+        "children6To17": "0",
+        "rrspCad": "10000",
+        "sharedCustody": false
+      },
+      "expected": {
+        "annualCcbCad": "487400",
+        "monthlyCcbCad": "40617",
+        "boostedAnnualCcbCad": "538430",
+        "boostedMonthlyCcbCad": "44869",
+        "extraAnnualCcbCad": "51030",
+        "extraMonthlyCcbCad": "4252",
+        "effectiveBoostTenthsPct": "51",
+        "bracket": "tier2",
+        "boostedBracket": "tier1"
+      },
+      "derivation": [
+        "Base AFNI 87,847 (Tier 2): red = 3,123 + 5,000 * 0.032 = 3,283 -> annual = 8,157 - 3,283 = 4,874.00 CAD -> monthly = round_half_up(487400 / 12) = 40617 cents.",
+        "Boosted AFNI 77,847 (Tier 1): red = (77,847 - 38,237) * 0.07 = 39,610 * 0.07 = 2,772.70 -> annual = 5,384.30 CAD -> monthly = round_half_up(538430 / 12) = 44869 cents.",
+        "Extra annual = 538430 - 487400 = 51030 cents; extra monthly = 44869 - 40617 = 4252 cents (preserves base + extra === boosted).",
+        "Return on 10,000 RRSP = 510.30 / 10,000 = 5.103% -> round1 = 5.1% (51 tenths)."
+      ]
+    },
+    {
+      "id": "CA-CCB-DEFAULT-75K-1U6-5K-RRSP",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "ca-ccb-2026-2027",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "S1",
+        "ca-ccb-check/docs/REVIEW.md"
+      ],
+      "input": {
+        "afniCad": "75000",
+        "childrenUnder6": "1",
+        "children6To17": "0",
+        "rrspCad": "5000",
+        "sharedCustody": false
+      },
+      "expected": {
+        "annualCcbCad": "558359",
+        "monthlyCcbCad": "46530",
+        "boostedAnnualCcbCad": "593359",
+        "boostedMonthlyCcbCad": "49447",
+        "extraAnnualCcbCad": "35000",
+        "extraMonthlyCcbCad": "2917",
+        "effectiveBoostTenthsPct": "70"
+      },
+      "derivation": [
+        "UI default scenario: AFNI 75,000, 1 under 6, RRSP 5,000.",
+        "Base reduction = (75,000 - 38,237) * 0.07 = 2,573.41 -> annual = 5,583.59 CAD -> monthly = 46530 cents ($465.30).",
+        "Boosted annual = 5,933.59 CAD -> monthly = 49447 cents ($494.47); extra = +350.00/yr (+29.17/mo), return = 7.0%."
+      ]
+    },
+    {
+      "id": "CA-CCB-2025-26-EXACT-FLOOR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ca-ccb-2025-2026",
+      "evaluationDate": "2025-07-01",
+      "sourceRefs": [
+        "S2",
+        "ca-ccb-check/tools/verify.mjs"
+      ],
+      "input": {
+        "afniCad": "37487",
+        "childrenUnder6": "1",
+        "children6To17": "1",
+        "rrspCad": "0",
+        "sharedCustody": false
+      },
+      "expected": {
+        "maxAnnualCcbCad": "1474500",
+        "annualCcbCad": "1474500",
+        "monthlyCcbCad": "122875",
+        "bracket": "full"
+      },
+      "derivation": [
+        "2025-26 benefit year (2024 AFNI) T1 = 37,487; max under 6 = 7,997, aged 6-17 = 6,748.",
+        "Annual = 7,997 + 6,748 = 14,745.00 CAD; monthly = 1474500 / 12 = 122875 cents exact."
+      ]
+    },
+    {
+      "id": "CA-CCB-2025-26-3KIDS-TIER2",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ca-ccb-2025-2026",
+      "evaluationDate": "2025-07-01",
+      "sourceRefs": [
+        "S2"
+      ],
+      "input": {
+        "afniCad": "91222",
+        "childrenUnder6": "1",
+        "children6To17": "2",
+        "rrspCad": "0",
+        "sharedCustody": false
+      },
+      "expected": {
+        "maxAnnualCcbCad": "2149300",
+        "reduction": "911000",
+        "annualCcbCad": "1238300",
+        "monthlyCcbCad": "103192",
+        "bracket": "tier2",
+        "marginalRateBps": "800"
+      },
+      "derivation": [
+        "2025-26 3 kids max = 7,997 + 2 * 6,748 = 21,493 CAD.",
+        "T2 = 81,222; Tier 2 base = round_half_up((81,222 - 37,487) * 0.19) = round_half_up(8,309.65) = 8,310 CAD.",
+        "Excess = 91,222 - 81,222 = 10,000 -> reduction = 8,310 + 800 = 9,110.00 CAD.",
+        "Annual = 21,493 - 9,110 = 12,383.00 CAD; monthly = round_half_up(1238300 / 12) = 103192 cents."
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "CA-CCB-AMOUNT-001: Whole non-negative CAD up to 9,999,999 with strict comma grouping and decimal rejection",
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "9999999",
+      "grouped": [
+        "75,000",
+        75000
+      ],
+      "extra": [
+        [
+          "1,23",
+          null
+        ],
+        [
+          "50000.50",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "9999999",
+          9999999
+        ],
+        [
+          "10000000",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "afniField": {
+        "basis": "CA-CCB-CHECK-P1-001: Invalid AFNI retracts annualCcbCad and recovers cleanly",
+        "field": "afniCad",
+        "outputId": "annualCcbCad",
+        "evaluationDate": "2026-07-01",
+        "valid": [
+          "75000",
+          558359
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-5000",
+            null
+          ],
+          [
+            "75000.5",
+            null
+          ],
+          [
+            "1,23",
+            null
+          ],
+          [
+            "abc",
+            null
+          ],
+          [
+            "10000000",
+            null
+          ],
+          [
+            "0",
+            815700
+          ],
+          [
+            "75,000",
+            558359
+          ]
+        ]
+      },
+      "rrspField": {
+        "basis": "CA-CCB-FIELD-RRSP-001: Invalid RRSP contribution retracts extraAnnualCcbCad and recovers cleanly",
+        "field": "rrspCad",
+        "outputId": "extraAnnualCcbCad",
+        "evaluationDate": "2026-07-01",
+        "valid": [
+          "5000",
+          35000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-100",
+            null
+          ],
+          [
+            "500.25",
+            null
+          ],
+          [
+            "abc",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "5,000",
+            35000
+          ]
+        ]
+      },
+      "childrenUnder6Field": {
+        "basis": "CA-CCB-FIELD-U6-001: Out-of-range or non-integer child count retracts annualCcbCad",
+        "field": "childrenUnder6",
+        "outputId": "annualCcbCad",
+        "evaluationDate": "2026-07-01",
+        "valid": [
+          "1",
+          558359
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "11",
+            null
+          ],
+          [
+            "1.5",
+            null
+          ],
+          [
+            "0",
+            0
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "tier1Threshold2026_27": {
+        "basis": "CA-CCB-T1-2026: CRA 2026-27 AFNI Tier 1 threshold C$38,237 (1 child under 6)",
+        "field": "afniCad",
+        "outputId": "annualCcbCad",
+        "evaluationDate": "2026-07-01",
+        "before": [
+          {
+            "afniCad": "38237"
+          },
+          815700
+        ],
+        "at": [
+          {
+            "afniCad": "38238"
+          },
+          815693
+        ],
+        "after": [
+          {
+            "afniCad": "38337"
+          },
+          815000
+        ]
+      },
+      "tier2Threshold2026_27": {
+        "basis": "CA-CCB-T2-2026: CRA 2026-27 AFNI Tier 2 threshold C$82,847 (1 child under 6)",
+        "field": "afniCad",
+        "outputId": "annualCcbCad",
+        "evaluationDate": "2026-07-01",
+        "before": [
+          {
+            "afniCad": "82847"
+          },
+          503430
+        ],
+        "at": [
+          {
+            "afniCad": "82848"
+          },
+          503397
+        ],
+        "after": [
+          {
+            "afniCad": "82947"
+          },
+          503080
+        ]
+      },
+      "yearSwitch2025_2026": {
+        "basis": "CA-CCB-YEAR-SWITCH: Half-open benefit year switch 2025-26 -> 2026-27 on 2026-07-01",
+        "field": "afniCad",
+        "outputId": "annualCcbCad",
+        "before": [
+          {
+            "afniCad": "38000",
+            "evaluationDate": "2025-07-01"
+          },
+          796109
+        ],
+        "at": [
+          {
+            "afniCad": "38000",
+            "evaluationDate": "2026-06-30"
+          },
+          796109
+        ],
+        "after": [
+          {
+            "afniCad": "38000",
+            "evaluationDate": "2026-07-01"
+          },
+          815700
+        ]
+      }
+    }
+  }
+}

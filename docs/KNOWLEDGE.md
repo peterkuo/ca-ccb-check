@@ -1,6 +1,6 @@
 # ca-ccb-check 專案知識庫
 
-> 最後壓縮日期：2026-12-26
+> 最後壓縮日期：2027-01-01
 > 本檔為 `ca-ccb-check` 專案專屬知識（純標準 Markdown、隨專案 Git 保存，換任何 AI 皆可無痛接手；壓縮後建議 ≤ 150 行，不抄錄全域共通規範）。完整規則見 `../webapp-kit/docs/KNOWLEDGE.md`。
 
 ## ⚠️ 待裁決衝突／待確認是否過時
@@ -30,9 +30,14 @@
 ## ⭐ 第三層：核心決策與踩坑解法（按重要度排序）
 
 ### 關鍵決策（為何這樣做）
+- `2027-01-01`｜A 軌 `calculator-kit` 同位取代與單一引擎架構｜改以 `tools/calculator-kit/descriptor.json`（純 L1 JSON、雙年度半開區間 `[2025-07-01, 2026-07-01)` / `[2026-07-01, 2027-07-01)`）與 BigInt `X20k`（`$0.00005`，含 50% 共同監護零損失）計算後再 `HALF_UP` 至 cents（`annualCcbCad`、`monthlyCcbCad = round2(annual / 12)`），保證 `annual + extraAnnual === boostedAnnual` 與 `monthly + extraMonthly === boostedMonthly` 雙重守恆；`ccb.js` 轉為薄轉接層並保留既有 `ca-ccb-check.state.v1` 與 `#afni=...` 無損相容。
 - `2026-12-26`｜R100 頂列收斂｜將 `#language`、共同監護 50% 切換與年度切換收進「？」頂端，手機 `390×844` 首屏上方先顯示每月 CCB 與 RRSP 增額結果卡，下方緊接單手可調的 AFNI／子女加減／RRSP 控件，調數值時無須捲動即可看結果。
 
 ### 踩坑與解法（防重踩）
+- `2027-01-01`｜IEEE-754 浮點 `HALF_UP` 誤差 54 組｜舊版 `ccb.js` 在 `75,000 / 1 u6 + 1 o6` 算出 `10076.994999999999` 導致 `Intl.NumberFormat` 誤顯 `$10,076.99`（正確 `$10,077.00`）；在 `82,847 / 1 u6` 算出 `5034.299999999999` 導致月領誤顯 `$419.52`（正確 `$419.53`）→ 切換 BigInt `X20k` + `HALF_UP` 全數根除。
+- `2027-01-01`｜`fr-CA` 空格千分位與分享摘要共同監護遺漏｜法文介面顯示 `75 000 $`，若只開逗號千分位會拒收使用者輸入；且純文字分享摘要漏標 `50% shared custody` 會誤導收件者 → `parseStrictMoneyCad` 開啟 `allowSpaceGrouping: true`，摘要改由 `locales.js` 動態輸出雙語並顯式附加共同監護說明。
+- `2027-01-01`｜`vm.runInNewContext` 頂層 `const` 與 `URLSearchParams`｜測試載入經典腳本 `ccb.js` 時，頂層 `const` 不會自動掛載於 `sandbox` 屬性，且 `engine.mjs` 產生 `shareFragment` 需 `URLSearchParams`/`Intl` → 於 `verify.mjs` 注入 `{ URLSearchParams, Intl }` 並回傳顯式匯出物件。
+- `2027-01-01`｜`stability-lint` 掃描字面量 `LAW_META` 與 `reviewDue` 次數｜必須在純邏輯 JS 中以字面量物件鍵定義 `LAW_META` 並搭配 `reviewDue` 檢查函式（`>= 2` 次）才能通過 `--strict`。
 - `2026-12-26`｜`offline.html` 封存白名單誤觸 `src =`｜`const src = ...` 在 `app.js` 會觸發 `verify.mjs` 與 `history.mjs` 的 `/(?:href|src)\s*=/i` 檢查 → 改命名為 `data`，且 DOM 建立改用 `createElement`/`textContent` 徹底避開屬性字串。
 - `2026-12-26`｜Top-Layer `#toast` 遮擋底部按鈕｜`#toast` 設 `pointer-events: auto` 時會在 1.8 秒淡出期間擋住下方滑桿與按鈕的 `elementFromPoint` 點擊 → `#toast` 恆設 `pointer-events: none`，僅內部 `#undoBtn` 設 `pointer-events: auto`。
 - `2026-12-26`｜同頁 URL `#` 深層連結切換無效｜同頁僅變更 `#afni=...` 時瀏覽器只觸發 `hashchange` 而不重載 → 補上 `window.addEventListener('hashchange', ...)` 即時套用連結參數。

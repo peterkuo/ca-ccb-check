@@ -32,9 +32,46 @@ test('(A) class Beta CA locales (en/fr), complete labels and primary language fa
 });
 
 test('CRA CCB & RRSP calculation engine accuracy and edge cases', () => {
-  const sandbox = {};
-  runInNewContext(read('ccb.js'), sandbox);
-  const { calculateCCB } = sandbox;
+  const sandbox = { URLSearchParams, Intl };
+  const { calculateCCB, evaluateCCB, LAW_META, getLawReviewStatus, parseStrictMoneyCad } = runInNewContext(
+    read('calc-kit.js') + '\n' + read('calc-descriptor.js') + '\n' + read('ccb.js') +
+    '\n;({ calculateCCB, evaluateCCB, LAW_META, getLawReviewStatus, parseStrictMoneyCad });',
+    sandbox
+  );
+
+  // LAW_META parity with descriptor.json & reviewDue gate
+  const desc = JSON.parse(read('tools/calculator-kit/descriptor.json'));
+  assert.equal(LAW_META.region, desc.LAW_META.region);
+  assert.equal(LAW_META.taxYear, desc.LAW_META.taxYear);
+  assert.equal(LAW_META.effectiveFrom, desc.LAW_META.effectiveFrom);
+  assert.equal(LAW_META.reviewDue, desc.LAW_META.reviewDue);
+  assert.equal(LAW_META.authority, desc.LAW_META.authority);
+  assert.equal(LAW_META.officialUrl, desc.LAW_META.officialUrl);
+  assert.equal(getLawReviewStatus(new Date('2027-01-01T12:00:00Z')).due, false);
+  assert.equal(getLawReviewStatus(new Date('2027-06-02T12:00:00Z')).due, true);
+
+  // Strict parser accepts EN comma & FR-CA space/NNBSP grouping; rejects negative, decimal, malformed grouping, empty, over-limit
+  assert.equal(parseStrictMoneyCad('75,000').value, 75000n);
+  assert.equal(parseStrictMoneyCad('75 000').value, 75000n);
+  assert.equal(parseStrictMoneyCad('75\u202f000').value, 75000n);
+  assert.equal(parseStrictMoneyCad('0').value, 0n);
+  assert.equal(parseStrictMoneyCad('9999999').value, 9999999n);
+  for (const badRaw of ['', '-5000', '75000.5', '1,23', '1 23', '1,234 567', 'abc', '10000000']) {
+    assert.notEqual(parseStrictMoneyCad(badRaw).status, 'ok', 'Should reject ' + badRaw);
+  }
+
+  // Strict evaluateCCB retracts invalid inputs instead of clamping
+  for (const badInput of [
+    { afni: '', under6: 1, age6to17: 0, rrsp: 0 },
+    { afni: -1, under6: 1, age6to17: 0, rrsp: 0 },
+    { afni: 50000.5, under6: 1, age6to17: 0, rrsp: 0 },
+    { afni: 50000, under6: 1, age6to17: 0, rrsp: -100 },
+    { afni: 50000, under6: 11, age6to17: 0, rrsp: 0 }
+  ]) {
+    const res = evaluateCCB(badInput);
+    assert.equal(res.ok, false);
+    assert.equal(res.actionsAllowed, false);
+  }
 
   // 0 children -> $0
   const zeroKids = calculateCCB({ afni: 50000, under6: 0, age6to17: 0, rrsp: 5000 });
@@ -47,34 +84,44 @@ test('CRA CCB & RRSP calculation engine accuracy and edge cases', () => {
   assert.equal(atFloor.extraAnnual, 0);
 
   // Tier 1 phase-out (2 children, 13.5%): AFNI = 75,000, RRSP = 5,000
+  // Exact math = 15040 - 36763 * 0.135 = 10076.995 -> HALF_UP round2 = 10077.00 (fixes legacy float 10076.994999999999)
   const tier1 = calculateCCB({ afni: 75000, under6: 1, age6to17: 1, rrsp: 5000, year: '2026-2027' });
-  const expectedBase = (8157 + 6883) - (75000 - 38237) * 0.135;
-  assert.ok(Math.abs(tier1.base.annual - expectedBase) < 1e-6);
-  assert.ok(Math.abs(tier1.extraAnnual - 5000 * 0.135) < 1e-6);
-  assert.ok(Math.abs(tier1.effectiveBoostPct - 13.5) < 1e-6);
+  assert.equal(tier1.base.annualExact, 10076.995);
+  assert.equal(tier1.base.annual, 10077);
+  assert.equal(tier1.base.monthly, 839.75);
+  assert.equal(tier1.boosted.annual, 10752);
+  assert.equal(tier1.extraAnnual, 675);
+  assert.equal(tier1.effectiveBoostPct, 13.5);
+  assert.equal(Math.round((tier1.base.monthly + tier1.extraMonthly) * 100), Math.round(tier1.boosted.monthly * 100));
 
   // Tier 2 phase-out (1 child, $3,123 + 3.2% over $82,847)
   const tier2 = calculateCCB({ afni: 100000, under6: 1, age6to17: 0, rrsp: 10000, year: '2026-2027' });
-  const expectedT2Base = 8157 - (3123 + (100000 - 82847) * 0.032);
-  const expectedT2Boosted = 8157 - (3123 + (90000 - 82847) * 0.032);
-  assert.ok(Math.abs(tier2.base.annual - expectedT2Base) < 1e-6);
-  assert.ok(Math.abs(tier2.extraAnnual - (expectedT2Boosted - expectedT2Base)) < 1e-6);
+  assert.equal(tier2.base.annual, 4485.1);
+  assert.equal(tier2.boosted.annual, 4805.1);
+  assert.equal(tier2.extraAnnual, 320);
+
+  // 3 children Tier 2 (base2 = $8,476)
+  const threeKids = calculateCCB({ afni: 92847, under6: 2, age6to17: 1, rrsp: 0, year: '2026-2027' });
+  assert.equal(threeKids.base.annual, 13921);
 
   // 4+ children Tier 2 (23% / $10,260 + 9.5%)
   const fourKids = calculateCCB({ afni: 92847, under6: 2, age6to17: 2, rrsp: 0, year: '2026-2027' });
-  const expected4 = (2 * 8157 + 2 * 6883) - (10260 + 10000 * 0.095);
-  assert.ok(Math.abs(fourKids.base.annual - expected4) < 1e-6);
+  assert.equal(fourKids.base.annual, 18870);
 
-  // Shared custody 50%
+  // Shared custody 50% (odd-cent half-up: 8156.93 / 2 = 4078.465 -> 4078.47)
   const shared = calculateCCB({ afni: 75000, under6: 1, age6to17: 1, rrsp: 5000, sharedCustody: true, year: '2026-2027' });
-  assert.ok(Math.abs(shared.base.annual - tier1.base.annual * 0.5) < 1e-6);
-  assert.ok(Math.abs(shared.extraAnnual - tier1.extraAnnual * 0.5) < 1e-6);
+  assert.equal(shared.base.annualExact, 10076.995 * 0.5);
+  assert.equal(shared.base.annual, 5038.5);
+  assert.equal(shared.extraAnnual, 337.5);
+  const sharedOdd = calculateCCB({ afni: 38238, under6: 1, age6to17: 0, rrsp: 0, sharedCustody: true, year: '2026-2027' });
+  assert.equal(sharedOdd.base.annual, 4078.47);
+  assert.equal(sharedOdd.base.monthly, 339.87);
 
   // 2025-2026 benefit year
   const priorYear = calculateCCB({ afni: 37487, under6: 1, age6to17: 1, rrsp: 0, year: '2025-2026' });
   assert.equal(priorYear.base.annual, 7997 + 6748);
 
-  // Negative / NaN sanitization
+  // Legacy calculateCCB negative / NaN clamping compatibility
   const bad = calculateCCB({ afni: -5000, under6: 'abc', age6to17: 99, rrsp: -100 });
   assert.equal(bad.input.afni, 0);
   assert.equal(bad.input.under6, 0);
@@ -88,7 +135,9 @@ test('one portable file with same version and full license', () => {
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
-  const stripped = html.replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
+  const home = '<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne</a>';
+  assert.ok(html.includes(home));
+  const stripped = html.replace(home, '').replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
   assert.doesNotMatch(stripped, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.match(html, /id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=[^"&]+&amp;lang=en"/);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
@@ -350,6 +399,8 @@ test('archive builder refuses networked, unlicensed or unsupported storage copie
   const html = read('offline.html'), license = read('LICENSE');
   const version = html.match(/const RELEASE = '(v\d+)';/)[1];
   assert.match(fixedHTML(html,version,license),/Content-Security-Policy/);
+  assert.throws(() => fixedHTML(html.replace('webApps/"', 'webApps/other"'), version, license));
+  assert.throws(() => fixedHTML(html + '<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne</a>', version, license));
   assert.throws(()=>fixedHTML(html+'fetch(url)',version,license));
   assert.throws(()=>fixedHTML(html,version,''));
   assert.throws(()=>fixedHTML(html+'localStorage.clear()',version,license));

@@ -1,14 +1,14 @@
 # ca-ccb-check 專案交接
 
-## 待辦與發布交接狀態（重要）
+## 同位取代完成狀態（`v003 · Beta` — `calculator-kit` A 軌）
 
-- **狀態：待 GH 發布員統一建倉發布**
-- **產品標記**：`v001 · Beta`
-- **地區分類**：**(A) 硬法規／硬格式地區限定**
-- **公開清單標記**：`data-region="CA"`
-- **介面語系設定**：Beta 期依使用者授權採 (A) 類硬地區限定語系，UI 僅提供加拿大雙語 `en`（加拿大英文）與 `fr`（加拿大法文），未提供其他 16 語系 UI；公開清單 `tools/directory-names.json` 已填齊全部 18 語系簡短名稱並標示適用加拿大。
+- **狀態**：已完成 `calculator-kit` 同位取代、全套硬防線與獨立評審團 2.1（**94 / 100**）驗收，準備依 R162 自動提交推送並投遞 `directory-queue`（既有 GitHub 遠端倉 `https://github.com/peterkuo/ca-ccb-check`）。
+- **產品標記**：`v003 · Beta`
+- **地區分類**：**(A) 硬法規／硬格式地區限定**（`data-region="CA"`）
+- **介面語系設定**：Beta 期依使用者授權採 (A) 類硬地區限定語系，UI 提供加拿大雙語 `en`（加拿大英文）與 `fr`（加拿大法文），涵蓋 `fr-CA` 空格千分位容錯、`fmtInt`/`fmtPct`/年度標籤/快選晶片/`aria-label`/分享摘要本地化；公開清單 `tools/directory-names.json` 已填齊全部 18 語系簡短名稱。
 - **目標遠端與 Pages 網址**：`peterkuo/ca-ccb-check`（`main` 根目錄部署 → `https://peterkuo.github.io/ca-ccb-check/`）
-- **本機開發窗口已止步於本機 Git 提交與 Local 清單登記**：未執行任何 `gh repo create`、`git push`、Pages 啟用或 `publish-app.mjs --publish`。
+- **保留之本機未提交修復**：承接並強化先前 `CA-CCB-CHECK-P1-001`（升級為 `afniInput`＋`rrspInput` 雙欄位嚴格驗證、就地撤回讀數顯示 `—` 而不整卡隱藏、滑桿降透明提示、禁用分享）與 `CA-CCB-CHECK-P3-001`（`#moreApps` 置於「？」底部並納入離線白名單）；另補齊 `LAW_META` 與 `reviewDue`（`2027-06-01`）跨期低調黃條（R130/R196）。
+- **R274 法規核對與限制**：`check-law-spec.mjs ca-ccb-check --require-r0-verified` → `ok: true`（`R0-VERIFIED`）。註：`webapp-kit/tools/regional-inventory.json` 位於共用庫禁區內，本窗口未代改，請總控後續同步將 `ca-ccb-check` 狀態標記更新為 `migrated` / `calculator-kit`。
 
 ## 施工前查核與適用條件
 
@@ -81,3 +81,19 @@ node ./webapp-kit/tools/stability-smoke.mjs ca-ccb-check
 - **公關佇列**：已透過 `publish-app.mjs ca-ccb-check --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## v003 `calculator-kit` 同位取代驗收紀錄（2027-01-01）
+
+- **架構與檔案**：新增 `tools/calculator-kit/descriptor.json`（純 L1 JSON、雙年度半開區間 `2025-2026` / `2026-2027`、`LAW_META`）、`tools/oracles/index.json`（18 筆獨立手算 Oracle ＋ 7 項 R230 探針）、`tools/calculator-kit/legacy-ccb-baseline.cjs`（舊引擎對拍基準）、`tools/migration-verify.mjs`，並編譯產出 16 份單庫自足鎖版產物（`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/runtime/*.mjs`、`calculator-kit.lock.json`、`tools/batch-profile.json`、`tools/batch-probes.mjs`）。`ccb.js` 改為單一引擎轉接層並保留 `LAW_META`、`CCB_YEARS`、`calculateCCB` 相容匯出與嚴格 `evaluateCCB`。
+- **Parity Matrix**：11/11 項功能零閹割承接（CRA 2026–27 / 2025–26 參數、RRSP 增額、50% 共同監護、`en`/`fr` 雙語、`#moreApps`、`#feedback`、`Reset + Undo`、`ca-ccb-check.state.v1` 與 `#fragment` 無損相容、SW 雙快取隔離、`offline.html` 單檔、免責聲明）；浮點誤差與輸入驗證列為 `improved`。
+- **三方對拍（`node tools/migration-verify.mjs`）**：**1,250 組**（含 18 筆 Oracle Manifest、端點與跨年邊界、固定種子隨機、29 筆非法/跨期拒絕）→ `regressions: 0`、`unresolved: 0`、`invariantFailures: 0`、**`legacyFloatOrRoundingFixes: 54`**（根除如 `75,000 / 1 u6 + 1 o6` 浮點 `10076.994999999999 -> $10,076.99` 誤差，修正為精確 `HALF_UP` `$10,077.00`；`82,847 / 1 u6` 月領 `$419.52 -> $419.53`）。
+- **突變測試**：**8/8 攔截（100%）**（`M01–M08`）。
+- **資料遷移與回退演練**：PASS（保留既有 `ca-ccb-check.state.v1` 與 `#afni=...&u6=...&o6=...&rrsp=...&custody=shared&year=2025-2026` 無損讀寫、回退再升級、損毀 JSON 與未來 `schemaVersion: 99` 不覆蓋）。
+- **全套硬防線**：
+  - `node tools/prepare-preview.mjs`：`Preview v003`
+  - `node --test tools/verify.mjs`：**20/20 PASS**
+  - `node tools/verify-calc-app.mjs ca-ccb-check --require-law-spec --smoke`：**PASS**（18 Oracle、7 R230 探針、`stability-lint --strict` **0 error / 0 warn**、`stability-smoke` **8/8 gates**）
+  - 雙端 Chrome CDP 實測（桌機 `1280×800`＋手機 `390×844` EN/FR＋無效草稿＋`?` 彈窗＋`file://offline.html`）：`hdrH=49`、`ovX=false`、`scrollH=800/800`、`smallBtns=[]`、分享摘要雙語含 `50% shared custody` / `garde partagée 50 %`、`fr-CA` 空格輸入 `80 000` 通過。
+- **獨立唯讀評審團 2.1**：初審 89/100（指出分享摘要漏標共同監護與 `fr-CA` 空格千分位/混雜英法）→ 第 1 輪修繕後增量複驗 **94 / 100（0 P0 / 0 P1，放行通過）**。
+- **殘留極輕微 P2（非阻擋，留待未來 GA 打磨）**：法文態 `$` 輸入前置符號；手機長表單滑至 RRSP 時可評估精簡置頂金額列。
+- **發布後同步**：由本窗口直接 `git push origin main` 並執行 `publish-app.mjs ca-ccb-check --sync --queue`；實機 iOS/Android 安裝待後續抽測。

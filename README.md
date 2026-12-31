@@ -2,16 +2,16 @@
 
 Estimate your monthly tax-free **Canada Child Benefit (CCB)** by Adjusted Family Net Income (AFNI) and children's ages, and see how much extra tax-free CCB an **RRSP** contribution unlocks.
 
-- **Public Web App**: `https://peterkuo.github.io/ca-ccb-check/` *(pending initial GitHub Pages publication)*
+- **Public Web App**: `https://peterkuo.github.io/ca-ccb-check/`
 - **Shared Directory**: [TaiOne Web Apps](https://peterkuo.github.io/webApps/)
 - **Region**: Canada (`CA`) — CRA federal CCB rules (`Jul 2026 – Jun 2027` & `Jul 2025 – Jun 2026`)
-- **Status**: `v001 · Beta`
+- **Status**: `v003 · Beta` (`calculator-kit` BigInt exact engine)
 
 > **Disclaimer**: Estimates are for informational planning only and do **not** constitute official tax, financial, or legal advice from the Canada Revenue Agency (CRA). Actual entitlement depends on CRA assessment, shared custody rules, Child Disability Benefit (CDB), and provincial/territorial child benefits.
 
 ## Features
 
-- **Live Monthly & Annual CCB**: Uses official CRA thresholds and phase-out rates for 1, 2, 3, and 4+ children (under age 6 and ages 6–17).
+- **Live Monthly & Annual CCB**: Powered by a locked, zero-drift `calculator-kit` BigInt engine using official CRA thresholds and phase-out rates for 1, 2, 3, and 4+ children (under age 6 and ages 6–17), with strict input validation and half-up rounding to the cent.
 - **RRSP Boost Calculator**: Shows extra monthly and annual tax-free CCB unlocked by lowering AFNI via an RRSP deduction (Line 20800), plus the effective CCB return percentage on your RRSP contribution and distance to the full-benefit floor.
 - **Shared Custody (50%) & Benefit Year Toggle**: Available inside **? (Help & settings)** to keep the main workspace focused.
 - **Shareable Estimate & Reset Undo**: Copy or share a readable summary and parameterized `#afni=...` link; **Reset** includes a 4.5-second **Undo** toast.
